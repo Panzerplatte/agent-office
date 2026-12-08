@@ -147,6 +147,7 @@ import { wayTo } from './walkto';
 import { MeetingBoardTexture, MeetingSignTexture, meetingStage } from './world/meeting';
 import { issueMeeting, openMeeting, type MeetingPreset } from './ui/meeting';
 import { JumpRunGame } from './jumprun';
+import { Aquarium } from './aquarium';
 
 // index.html's HUD is written in English: into your language before anything else draws on it.
 localizeHud();
@@ -640,6 +641,7 @@ me.onSmoke = (kind, at, dir, what) => {
 const sound = new OfficeSound();
 sound.setVolume(settings.volume, settings.muted);
 // The jump & run down on the street east of the building (#140).
+const aquarium = new Aquarium({ net, sound, group: office.group, colliders: office.colliders });
 const jumpRun = new JumpRunGame({ net, player, ground: office.look.ground, colliders: office.colliders, sound, me: () => store.profile.name });
 // The floor's dog. It goes quiet once someone has the terminal of the worker it's barking at open.
 const dog = new Dog(sound, (id) => (store.workers.get(id)?.viewers.length ?? 0) > 0);
@@ -2752,6 +2754,7 @@ function interact(target: Interactable | null, key: DeskKey, note = aimedNote) {
   else if (target.kind === 'seat' && target.seatId) useSeat(target.seatId);
   else if (target.kind === 'dog') net.send({ t: 'dog.pet' });
   else if (target.kind === 'cat') net.send({ t: 'cat.pet' });
+  else if (target.kind === 'aquarium') aquarium.feed();
   else if (target.kind === 'coffee') drinkCoffee();
   else if (target.kind === 'smoke') lightUp();
   else if (target.kind === 'gong') hitGong();
@@ -3662,6 +3665,10 @@ function hintFor(it: Interactable): Hint {
       const about = best ? `🏆 ${clip(best.name, 24)} · ${scoreText(best.score)}` : t('main.noHighScore');
       return { k: `${best?.name}|${best?.score}`, parts: [title(`🐍 ${SNAKE_GAME}`), aside(about), key('E', t('main.play'))] };
     }
+    case 'aquarium': {
+      const a = aquarium.hint();
+      return { k: a.k, parts: [title(t('aquarium.title')), aside(a.about), key('E', t('aquarium.feed'))] };
+    }
     case 'bookshelf': {
       const names = [...store.peers.values()].filter((p) => p.reading && p.id !== store.you && store.onMyFloor(p)).map((p) => p.name).join(', ');
       return { k: names, parts: [title(t('main.bookshelf')), aside(names ? t('main.reading', { names: clip(names, 40) }) : t('main.projectDocs')), key('E', t('main.readDocs'))] };
@@ -4388,7 +4395,7 @@ document.addEventListener('pointerlockchange', () => {
 const raycaster = new THREE.Raycaster();
 const CROSSHAIR = new THREE.Vector2(0, 0);
 /** How close (meters from your eyes) you must be to use each kind of thing. */
-const REACH: Record<InteractKind, number> = { desk: 4.5, station: 4.5, coffee: 3, issues: 9, pulls: 9, services: 9, queue: 9, tv: 10, decor: 9, smoke: 3, elevator: 4.5, gong: 3.5, dog: 3.2, cat: 3, jukebox: 4, seat: 3, whiteboard: 7, cabinet: 4, snake: 4, ladder: 3, pole: 4, meeting: 7, bar: 3.5, dj: 6, golf: 3.5, ball: 3.2, bookshelf: 4, darts: 3.2, pool: 4, crash: 9, bank: 3.5, shop: 3.5, plinko: 5, machine: 9, market: 9, hatch: 3, bunker: 3.5 };
+const REACH: Record<InteractKind, number> = { desk: 4.5, station: 4.5, coffee: 3, issues: 9, pulls: 9, services: 9, queue: 9, tv: 10, decor: 9, smoke: 3, elevator: 4.5, gong: 3.5, dog: 3.2, cat: 3, jukebox: 4, seat: 3, whiteboard: 7, cabinet: 4, snake: 4, ladder: 3, pole: 4, meeting: 7, bar: 3.5, dj: 6, golf: 3.5, ball: 3.2, bookshelf: 4, darts: 3.2, pool: 4, crash: 9, bank: 3.5, shop: 3.5, plinko: 5, machine: 9, market: 9, hatch: 3, bunker: 3.5, aquarium: 3.5 };
 const eye = new THREE.Vector3();
 
 /** What the ray through `ndc` lands on first, whether it is within reach (plus `slack` meters), and where it hit. */
@@ -4737,6 +4744,7 @@ function frame(ts?: number) {
   walkTick(now);
   player.update(dt);
   jumpRun.update(dt, player.colliders === office.colliders && !trip && !player.seat && !skydiver.active);
+  aquarium.update(dt, office.group.visible);
   // Walked into a pole's hole: you grab the pole on your way down it.
   const hole = office.stack.polesGoDown() ? office.stack.poles().find((s) => Math.hypot(player.pos.x - s.x, player.pos.z - s.z) < POLE.hole - 0.15) : undefined;
   if (hole && !climber.active && !trip && !player.seat && player.enabled && player.pos.y > -1.35 && player.pos.y < 0.6) climber.slide(hole);
@@ -5020,7 +5028,7 @@ void whoami().then(() => {
 });
 
 // Debug handle for quick checks from the console / headless screenshots.
-(window as any).__office = { lobby, rideToLobby, roof: () => roof, casino: () => casino, drugBunker: () => drugBunker, booze, dj: () => djFrame(djAt()), store, player, caffeine, camera, arcade, cabinet, snakeMachine, workerViews, departures, arrivals, scene, net, renderer, hands, me, remotes, settings, gallery, hanger, office, ride, switchFloor, climber, skydiver, peerChutes, golf, balls, darter, boardDarts, cueist, poolBalls, blackjack, elevatorPanelOpen, confetti, dog, cat, sky, holiday, bunker, carried: () => carrying, emoteWheel, emote, ball };
+(window as any).__office = { aquarium, lobby, rideToLobby, roof: () => roof, casino: () => casino, drugBunker: () => drugBunker, booze, dj: () => djFrame(djAt()), store, player, caffeine, camera, arcade, cabinet, snakeMachine, workerViews, departures, arrivals, scene, net, renderer, hands, me, remotes, settings, gallery, hanger, office, ride, switchFloor, climber, skydiver, peerChutes, golf, balls, darter, boardDarts, cueist, poolBalls, blackjack, elevatorPanelOpen, confetti, dog, cat, sky, holiday, bunker, carried: () => carrying, emoteWheel, emote, ball };
 (window as any).__voice = voice;
 (window as any).__sound = sound;
 (window as any).__notify = notifier;

@@ -45,6 +45,7 @@ import { emptyDarts } from '../shared/darts.js';
 import { emptyPool, isSolo, type PoolPlayback } from '../shared/pool.js';
 import { isBusy } from '../shared/status.js';
 import { shopItem } from '../shared/shop.js';
+import { Aquariums } from './aquarium.js';
 import { Chips, activeMsg, basketOf, chipsId, shotAtHoop, type ChipsTopEntry } from './chips.js';
 import { Poker } from './poker.js';
 import { ACTIVE_FOR, GOLF_CLOSE, creditWork, workTime, type ChipsTopRow } from '../shared/chips.js';
@@ -478,6 +479,8 @@ export async function startServer(cfg: Config) {
     if (err) console.error(`agent-office: --projects: ${err}`);
   }
   const floors = new Map<string, Floor>();
+  /** Every floor's aquarium: when its fish were last fed (see aquarium.ts). */
+  const aquariums = new Aquariums();
   const floorOf = (c: Client): Floor | undefined => (c.peer.floor ? floors.get(c.peer.floor) : undefined);
   /** The floor a worker sits on. Worker ids are unique across the building. */
   const workerFloor = (workerId: string): Floor | undefined => {
@@ -846,6 +849,7 @@ export async function startServer(cfg: Config) {
     demoGallery: floor?.gallery.url ?? null,
     dog: floor?.dog.view() ?? null,
     cat: floor?.cat.view() ?? null,
+    aquarium: floor ? aquariums.state(floor.id, floor.dir) : null,
     ball: floor?.court.state() ?? {},
     darts: floor?.darts.state() ?? emptyDarts(),
     pool: floor?.pool.state() ?? emptyPool(),
@@ -2220,6 +2224,14 @@ export async function startServer(cfg: Config) {
       case 'cat.pet':
         floorOf(c)?.cat.pet(c.peer);
         break;
+      case 'aquarium.feed': {
+        const floor = here();
+        if (!floor) break;
+        const fed = aquariums.feed(floor.id, { id: c.chips, name: who, x: c.peer.x, y: c.peer.y, z: c.peer.z }, floor.dir);
+        if (fed.ok) toFloor(floor, { t: 'aquarium', aquarium: fed.state, fed: true });
+        else sendTo(c, { t: 'aquarium.wait', why: fed.why, ms: fed.wait });
+        break;
+      }
       case 'cat.name': {
         const floor = here();
         if (!floor) break;
