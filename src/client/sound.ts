@@ -1794,6 +1794,15 @@ export class OfficeSound {
     }
   }
 
+  /** Fish food sprinkled on the aquarium at `at`: client/aquarium.ts plays it into `out`, with white `noise` to shape. */
+  sprinkle(at: Pos, play: (ctx: AudioContext, out: AudioNode, noise: AudioBuffer) => void) {
+    if (!this.ctx) return;
+    this.count('sprinkle');
+    const out = this.panner(at, 1.2, 1);
+    out.connect(this.ambience);
+    play(this.ctx, out, this.buf.white);
+  }
+
   /** Hic! One too many. */
   hiccup() {
     const ctx = this.ctx;

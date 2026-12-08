@@ -20,6 +20,7 @@ import type { BunkerEvent, BunkerFeature, BunkerPerson } from './bunker/index.js
 import type { ChipsEntry, ChipsState, ChipsTopRow } from './chips.js';
 import type { DecorPlacement, Decoration } from './decor.js';
 import type { CatState } from './cat.js';
+import type { AquariumState } from './aquarium.js';
 import type { DogState } from './dog.js';
 import type { EmoteId } from './emotes.js';
 import type { BallState } from './hoop.js';
@@ -804,6 +805,8 @@ export interface FloorView {
   dog: DogState | null;
   /** The floor's cat; null in a building with no floors yet. */
   cat: CatState | null;
+  /** The floor's aquarium: when its fish were last fed (see shared/aquarium.ts); null off the office floors. */
+  aquarium: AquariumState | null;
   /** What the lounge jukebox is playing. */
   jukebox: JukeboxState;
   /** The floor's look: the office, or the bunker (see shared/floorstyle.ts). Always 'office' on the roof and in the casino. */
@@ -1487,6 +1490,8 @@ export type ClientMsg =
   | { t: 'cat.pet' }
   /** Name the cat on your floor ('' gives it back its first name). */
   | { t: 'cat.name'; name: string }
+  /** Sprinkle flakes into the aquarium on your floor; you have to be by it. */
+  | { t: 'aquarium.feed' }
   | { t: 'ping'; at: number };
 
 export type ServerMsg =
@@ -1596,6 +1601,10 @@ export type ServerMsg =
   | { t: 'dog'; dog: DogState }
   /** What the cat on your floor is up to now: sent at the start of each leg of its day. */
   | { t: 'cat'; cat: CatState }
+  /** The aquarium on your floor; `fed` when someone just fed the fish, and its flakes are going in. */
+  | { t: 'aquarium'; aquarium: AquariumState; fed?: boolean }
+  /** Your feeding didn't happen: the floor's flakes (or your turn) come back in `ms`, or you're too far away. */
+  | { t: 'aquarium.wait'; why: 'far' | 'floor' | 'you'; ms: number }
   /** The basketball on your floor was picked up, thrown, or put back under the hoop. */
   | { t: 'ball'; ball: BallState }
   /** Your streak of baskets in a row, as the office counts it: one more when a shot of yours goes in, 0 when it's over. */
