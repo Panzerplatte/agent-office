@@ -181,6 +181,7 @@ export function openHelp() {
     ['🎰', t('menus.helpSlots')],
     ['🍸', t('menus.helpRoof')],
     ['🏁', t('jumprun.help')],
+    ['🐠', t('aquarium.help')],
     ['🎰', t('menus.helpCasino')],
     ['🕳️', bunkerHelp()],
     ['🎡', t('menus.helpRoulette')],

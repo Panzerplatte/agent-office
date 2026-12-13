@@ -1,7 +1,7 @@
 // Getting around the office floor downstairs (no stairs, no loft, no elevator), round the furniture
 // on a coarse grid: the dog's walks (server/dog.ts), and a worker's way out when it's sent home.
 
-import { BALCONY, BALCONY_DOOR, BEANBAGS, BOOKSHELF, CABINET, DARTBOARD, DESK_SIZE, DESKS, ELEVATOR, ELEVATOR_FRONT, EXIT_DOOR, EXIT_STAIRS, FLOOR, GONG, JUKEBOX, KIOSK, LADDER, LOFT, MEETING_ROOM, MEETING_SEATS, MEETING_TABLE, PARACHUTE, PLANTS, POLE, POOL_TABLE, POLES, ROAD, SNAKE_CABINET, STAIRS, STATIONS, WHITEBOARD, type DeskDef } from './layout.js';
+import { AQUARIUM, BALCONY, BALCONY_DOOR, BEANBAGS, BOOKSHELF, CABINET, DARTBOARD, DESK_SIZE, DESKS, ELEVATOR, ELEVATOR_FRONT, EXIT_DOOR, EXIT_STAIRS, FLOOR, GONG, JUKEBOX, KIOSK, LADDER, LOFT, MEETING_ROOM, MEETING_SEATS, MEETING_TABLE, PARACHUTE, PLANTS, POLE, POOL_TABLE, POLES, ROAD, SNAKE_CABINET, STAIRS, STATIONS, WHITEBOARD, type DeskDef } from './layout.js';
 
 
 export type Pt = [number, number];
@@ -53,6 +53,8 @@ function obstacles(): { rects: Rect[]; circles: Circle[] } {
   rects.push([SNAKE_CABINET.x - 0.45, FLOOR.maxX, SNAKE_CABINET.z - SNAKE_CABINET.width / 2 - 0.13, SNAKE_CABINET.z + SNAKE_CABINET.width / 2 + 0.13]);
   // The bookshelf against the south wall, as world/bookshelf.ts puts it.
   rects.push([BOOKSHELF.x - BOOKSHELF.width / 2 - 0.04, BOOKSHELF.x + BOOKSHELF.width / 2 + 0.04, BOOKSHELF.z - BOOKSHELF.depth / 2 - 0.03, FLOOR.maxZ]);
+  // The aquarium against the meeting room's west glass, as world/aquarium.ts puts it.
+  rects.push([AQUARIUM.x - AQUARIUM.depth / 2, AQUARIUM.x + AQUARIUM.depth / 2 + 0.1, AQUARIUM.z - AQUARIUM.width / 2, AQUARIUM.z + AQUARIUM.width / 2]);
   // The dartboard's cabinet on the east wall, as world/dartboard.ts puts it, and the lane in front of
   // it out to the oche, so the dog doesn't wander in among the darts. The oche itself, where you
   // stand to throw, stays open floor.

@@ -260,6 +260,14 @@ export const POOL_TABLE = {
  */
 export const BOOKSHELF = { x: -6.5, z: FLOOR.maxZ - 0.21, width: 1.7, depth: 0.42, height: 2.3 } as const;
 
+/**
+ * The aquarium (see shared/aquarium.ts): a long tank on its cabinet against the meeting room's west
+ * glass, south of the loft's corner post and north of the stairs, facing the pool table (-x, so rotY
+ * -PI/2; 0 = +z like BOARDS). (x, z) is the middle of its footprint; `width` runs along the glass (z),
+ * `depth` out from it, and `height` is up to the top of the lamp hood.
+ */
+export const AQUARIUM = { x: MEETING_ROOM.minX - 0.1 - 0.31, z: 9.6, width: 2.4, depth: 0.62, height: 1.62, rotY: -Math.PI / 2 } as const;
+
 export const SPAWN = { x: 8, z: 7 } as const;
 
 /** The gong: on the north wall just past the elevator from the PR board, facing into the room. It rings when a PR merges. */
